@@ -1,0 +1,7 @@
+Model,CV_Mean,CV_Std,Fit_Time_Sec
+KNN (k=35),0.6591,0.0069,17.32
+Gaussian Naive Bayes,0.6681,0.0015,0.45
+Logistic Regression,0.6716,0.0028,0.92
+Random Forest (Tuned),0.672,0.0021,64.82
+Neural Network (MLP),0.67,0.002,22.04
+Gradient Boosting,0.6723,0.0043,25.81

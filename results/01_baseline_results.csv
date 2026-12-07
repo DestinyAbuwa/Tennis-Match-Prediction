@@ -1,0 +1,3 @@
+Stage,Model,Test_Accuracy,Test_AUC
+1. Ranking Baseline,Higher-Ranked Player Wins,0.6564,
+2. Initial Linear Model,Logistic Regression (Raw Rank),0.6554,0.6936

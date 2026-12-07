@@ -1,45 +1,46 @@
 # CS360 Data Science Project: ATP Tennis Match Outcome & Surface Analysis
 
 ## Project Overview
-This project analyzes professional ATP tennis matches from 2000 to 2026 to predict match outcomes and understand how playing surfaces impact match dynamics.
+This project analyzes professional ATP tennis matches from 2000 to 2026 to predict match outcomes and evaluate how court surfaces, match format, and dynamic player momentum impact match predictability.
 
 ## Dataset
 - **Source:** [ATP Tennis 2000 - 2026 Daily Update (Kaggle)](https://www.kaggle.com/datasets/dissfya/atp-tennis-2000-2023daily-pull)
-- **Description:** Includes 60,000+ ATP matches with features such as tournament level, surface type, court condition (indoor/outdoor), player rankings, betting odds, and match results.
+- **Description:** Contains 60,000+ ATP Tour matches (filtered to **53,447 matches** with complete rankings and ATP ranking points) including tournament level, surface type, court condition (indoor/outdoor), player rankings, points, and match results.
 
 ## Guiding Questions
-1. **Match Outcome Prediction:** Can machine learning models (Logistic Regression, Random Forest, XGBoost) accurately predict the winner of an ATP match using pre-match statistics and rank differences?
-2. **Baseline Comparison:** How do these models perform compared to a simple baseline heuristic (e.g., always predicting the higher-ranked player wins)?
-3. **Surface-Specific Analysis:** Which features (rank difference, court surface, odds) are the most significant predictors of match outcomes across Hard, Clay, and Grass courts?
+1. **Match Outcome Prediction:** Can machine learning models (Logistic Regression, Naive Bayes, KNN, Random Forest, Neural Networks, and Gradient Boosting) outperform ATP rankings using strictly pre-match features?
+2. **Baseline Comparison:** How much lift do engineered domain features and dynamic Elo ratings provide over the standard heuristic of always predicting the higher-ranked player wins?
+3. **Surface & Format Analysis:** How does model accuracy vary across Hard, Clay, and Grass courts, as well as Best-of-3 vs. Best-of-5 Grand Slam matches?
 
-![Model Evaluation Summary](figures/model_evaluation_summary.png)
+![Full Model Comparison](figures/05_all_models_cv_comparison.png)
 
 ## Key Results & Progression
 
 | Stage | Notebook | Model & Feature Set | Test Accuracy | ROC-AUC |
 | :--- | :--- | :--- | :---: | :---: |
 | **1. Heuristic Baseline** | `01_eda_and_baseline.ipynb` | Predict higher ATP-ranked player wins | 65.6% | — |
-| **2. Initial Linear Model** | `01_eda_and_baseline.ipynb` | Logistic Regression (`Rank_Diff`, `Surface`, `Court`, `Best of`) | 65.1% | — |
-| **3. Feature Engineering** | `02_feature_engineering_and_models.ipynb` | Tuned Random Forest (`Log_Rank_Diff`, `Pts_Diff`, Surface Win Rate, 10-Match Form, H2H) | 67.2% | 0.737 |
-| **4. Final Model + Elo** | `03_evaluation_and_error_analysis.ipynb` | **HistGradientBoosting + Dynamic Elo & Rest Days** | **67.6%** | **0.744** |
+| **2. Initial Linear Model** | `01_eda_and_baseline.ipynb` | Logistic Regression (`Rank_Diff`, `Surface`, `Court`, `Best of`) | 65.1% | 0.713 |
+| **3. Tuned Tree Ensemble** | `03_model_training_and_tuning.ipynb` | Tuned Random Forest (`Log_Rank_Diff`, `Pts_Diff`, Surface Win Rate, 10-Match Form, H2H, Elo, Rest) | 67.2% | 0.737 |
+| **4. Final Champion Model** | `04_final_evaluation_and_comparison.ipynb` | **HistGradientBoosting + Dynamic Elo & Rest Days** | **67.6%** | **0.744** |
 
 ### Domain Insights from Error & Slice Analysis
-* **Match Length Reduces Variance:** In **Best-of-5 Grand Slam** matches, model accuracy climbs to **73.6%** (vs. **66.1%** in Best-of-3 events), confirming that longer formats filter out short-term luck and favor the higher-skill player.
+* **Match Length Reduces Variance:** In **Best-of-5 Grand Slam** matches, model accuracy climbs to **73.6%** (vs. **66.1%** in Best-of-3 events), confirming that longer formats filter out short-term variance and favor the stronger player.
 * **Surface Specialization Matters:** Adding leak-free historical surface win rates produced the largest accuracy lift over ATP rankings on **Grass courts (+2.8%)** and **Hard courts (+2.1%)**, where specialists frequently outperform their 52-week overall ranking.
 * **Elo vs. ATP Points:** Dynamic pre-match Elo ratings (`K=32`) and logarithmic rank differentials (`Log_Rank_Diff`) outperformed raw rank differences by reacting immediately to recent opponent strength.
 
 ## Repository Structure
-* `01_eda_and_baseline.ipynb` — Data cleaning (`69,074` valid matches), exploratory visualizations, and establishing the ranking baseline.
-* `02_feature_engineering_and_models.ipynb` — Chronological leak-free feature engineering (`shift(1)`), 5-fold cross-validation across Logistic Regression, Naive Bayes, KNN, and Random Forest, plus `GridSearchCV` tuning.
-* `03_evaluation_and_error_analysis.ipynb` — Dynamic Elo rating calculation, Gradient Boosting evaluation on the held-out test set (`10,690` matches), and slice analysis by format and court surface.
-* `figures/model_evaluation_summary.png` — Summary visualization of model progression, ROC curve, and slice accuracy.
+* `01_eda_and_baseline.ipynb` — Chronological data cleaning (`53,447` complete matches), exploratory surface win-rate analysis, and baseline evaluation (`data/atp_cleaned.csv`, `results/01_baseline_results.csv`).
+* `02_feature_engineering.ipynb` — Leak-free pre-match feature construction (`Log_Rank_Diff`, `Pts_Diff`, `Form10_Diff`, `Surface_WinRate_Diff`, `Exp_Diff`, `H2H_Diff`, `Elo_Diff`, `Elo_Prob`, and `Rest_Diff`) saved to `data/atp_features.csv`.
+* `03_model_training_and_tuning.ipynb` — `GridSearchCV` hyperparameter tuning and 5-fold cross-validation across 6 model families (`KNN`, `Gaussian Naive Bayes`, `Logistic Regression`, `Random Forest`, `Neural Network (MLP)`, and `HistGradientBoosting`) with fit times logged to `results/03_cv_model_results.csv`.
+* `04_final_evaluation_and_comparison.ipynb` — Combines saved CSV results, evaluates the final champion model on the held-out test set (`10,690` matches), runs format/surface slice analysis, and generates all slide-ready figures in `figures/`.
+* `results/` — Programmatically generated CSV logs (`01_baseline_results.csv`, `03_cv_model_results.csv`, `04_final_comparison.csv`).
+* `figures/` — Standalone evaluation plots (`01_model_progression.png`, `02_roc_curve.png`, `03_slice_accuracy.png`, `04_confusion_matrix.png`, `05_all_models_cv_comparison.png`).
 
 ## Methodology & Leakage Prevention
-* **Chronological Feature Construction:** All rolling form (`Form_10`), career surface win rates, head-to-head records, and Elo ratings are computed strictly from matches played *prior* to the target match date.
+* **Chronological Feature Construction:** All rolling form (`Form_10`), career surface win rates, head-to-head records, rest days, and Elo ratings are computed strictly from matches played *prior* to the target match date.
 * **Pipeline Isolation:** `StandardScaler` and `OneHotEncoder(drop='first')` are encapsulated inside `scikit-learn` `Pipeline` objects fit exclusively on training folds, with the 20% stratified test set evaluated once at the end.
-
 
 ## AI Use
 In accordance with the course AI policy:
 - **Tools Used:** Gemini / GitHub Copilot
-- **Purpose:** Brainstorming ideas, write and debug code, polish explanations, and structuring repository documentation.
+- **Purpose:** Brainstorming ideas, writing and debugging code, polishing explanations, and structuring repository documentation.

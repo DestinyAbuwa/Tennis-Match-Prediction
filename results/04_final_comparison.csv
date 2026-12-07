@@ -1,0 +1,5 @@
+Stage,Model,Test_Accuracy,Test_AUC
+1. Ranking Baseline,Higher-Ranked Player Wins,0.6564,
+2. Initial Linear Model,Logistic Regression (Raw Rank),0.6554,0.6936
+3. Tuned Tree Ensemble,Random Forest + Engineered Features,0.6742,0.7428
+4. Final Champion Model,HistGradientBoosting + Dynamic Elo,0.6763,0.7442
