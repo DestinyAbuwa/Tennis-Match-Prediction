@@ -1,0 +1,7 @@
+Model,Test_Accuracy,Test_ROC_AUC
+KNN (k=35),0.667,0.7293
+Gaussian Naive Bayes,0.6682,0.7376
+Logistic Regression,0.6765,0.7425
+Random Forest (Tuned),0.6742,0.7428
+Neural Network (MLP),0.6734,0.7433
+Gradient Boosting,0.6763,0.7442
