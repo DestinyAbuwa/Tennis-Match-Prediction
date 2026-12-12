@@ -21,20 +21,25 @@ This project analyzes professional ATP tennis matches from 2000 to 2026 to predi
 | **1. Heuristic Baseline** | `01_eda_and_baseline.ipynb` | Predict higher ATP-ranked player wins | 65.6% | — |
 | **2. Initial Linear Model** | `01_eda_and_baseline.ipynb` | Logistic Regression (`Rank_Diff`, `Surface`, `Court`, `Best of`) | 65.1% | 0.713 |
 | **3. Tuned Tree Ensemble** | `03_model_training_and_tuning.ipynb` | Tuned Random Forest (`Log_Rank_Diff`, `Pts_Diff`, Surface Win Rate, 10-Match Form, H2H, Elo, Rest) | 67.2% | 0.737 |
-| **4. Final Champion Model** | `04_final_evaluation_and_comparison.ipynb` | **HistGradientBoosting + Dynamic Elo & Rest Days** | **67.6%** | **0.744** |
+| **4. Final CV-Selected Model** | `04_final_evaluation_and_comparison.ipynb` | **HistGradientBoosting + Dynamic Elo & Rest Days** | **67.63%** | **0.744** |
 
 ### Domain Insights from Error & Slice Analysis
 * **Match Length Reduces Variance:** In **Best-of-5 Grand Slam** matches, model accuracy climbs to **73.6%** (vs. **66.1%** in Best-of-3 events), confirming that longer formats filter out short-term variance and favor the stronger player.
 * **Surface Specialization Matters:** Adding leak-free historical surface win rates produced the largest accuracy lift over ATP rankings on **Grass courts (+2.8%)** and **Hard courts (+2.1%)**, where specialists frequently outperform their 52-week overall ranking.
-* **Elo vs. ATP Points:** Dynamic pre-match Elo ratings (`K=32`) and logarithmic rank differentials (`Log_Rank_Diff`) outperformed raw rank differences by reacting immediately to recent opponent strength.
+* **Linear vs. Tree Models on Held-Out Test:** While `HistGradientBoosting` placed 1st in 5-fold CV (`67.23%`), evaluating all 6 model families on the held-out test set revealed that **Logistic Regression slightly surpassed it (`67.65%` vs. `67.63%`, `0.743` AUC)** while training in under 1 second—showing that domain-engineered features (`Log_Rank_Diff`, `Elo`, `Surface_WinRate`) captured the non-linear tennis dynamics cleanly.
+
+## How to Run
+1. Install dependencies: `pip install pandas numpy scikit-learn matplotlib seaborn jupyter`
+2. Run the notebooks sequentially from top to bottom (`01_eda_and_baseline.ipynb` $\rightarrow$ `02_feature_engineering.ipynb` $\rightarrow$ `03_model_training_and_tuning.ipynb` $\rightarrow$ `04_final_evaluation_and_comparison.ipynb`). Each notebook reads from `data/` and writes intermediate datasets, metrics (`results/`), and figures (`figures/`) automatically.
 
 ## Repository Structure
 * `01_eda_and_baseline.ipynb` — Chronological data cleaning (`53,447` complete matches), exploratory surface win-rate analysis, and baseline evaluation (`data/atp_cleaned.csv`, `results/01_baseline_results.csv`).
 * `02_feature_engineering.ipynb` — Leak-free pre-match feature construction (`Log_Rank_Diff`, `Pts_Diff`, `Form10_Diff`, `Surface_WinRate_Diff`, `Exp_Diff`, `H2H_Diff`, `Elo_Diff`, `Elo_Prob`, and `Rest_Diff`) saved to `data/atp_features.csv`.
 * `03_model_training_and_tuning.ipynb` — `GridSearchCV` hyperparameter tuning and 5-fold cross-validation across 6 model families (`KNN`, `Gaussian Naive Bayes`, `Logistic Regression`, `Random Forest`, `Neural Network (MLP)`, and `HistGradientBoosting`) with fit times logged to `results/03_cv_model_results.csv`.
-* `04_final_evaluation_and_comparison.ipynb` — Combines saved CSV results, evaluates the final champion model on the held-out test set (`10,690` matches), runs format/surface slice analysis, and generates all slide-ready figures in `figures/`.
+* `04_final_evaluation_and_comparison.ipynb` — Combines saved CSV results, evaluates the final models on the held-out test set (`10,690` matches), runs format/surface slice analysis, and generates all slide-ready figures in `figures/`.
+* `CS 360 Data Science Final Project.pdf` — Final presentation slide deck.
 * `results/` — Programmatically generated CSV logs (`01_baseline_results.csv`, `03_cv_model_results.csv`, `04_final_comparison.csv`).
-* `figures/` — Standalone evaluation plots (`01_model_progression.png`, `02_roc_curve.png`, `03_slice_accuracy.png`, `04_confusion_matrix.png`, `05_all_models_cv_comparison.png`).
+* `figures/` — Standalone evaluation plots (`eda_surface_win_rate.png`, `01_model_progression.png`, `02_roc_curve.png`, `03_slice_accuracy.png`, `04_confusion_matrix.png`, `05_all_models_cv_comparison.png`, `06_all_models_test_comparison.png`).
 
 ## Methodology & Leakage Prevention
 * **Chronological Feature Construction:** All rolling form (`Form_10`), career surface win rates, head-to-head records, rest days, and Elo ratings are computed strictly from matches played *prior* to the target match date.
